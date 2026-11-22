@@ -225,7 +225,27 @@ class LanguageEnglishExt extends AbstractModule implements ModuleLanguageExtInte
     $defs []= RelDefBuilder::def()->sibling()->daughter()->is('niece');
     $defs []= RelDefBuilder::def()->sibling()->child()->daughter()->is('great-niece');
     $defs []= RelDefBuilder::def()->sibling()->child(Times::min(2))->daughter()->is('great ×%s niece');
+ 
+    ////////
+
+    $defs []= RelDefBuilder::def()->parent()->parent()->son()->is('half-uncle');
+    $defs []= RelDefBuilder::def()->parent(Times::fixed(2))->parent()->son()->is('great-half-uncle');
+    $defs []= RelDefBuilder::def()->parent(Times::min(3, -1))->parent()->son()->is('great ×%s half-uncle');
     
+    $defs []= RelDefBuilder::def()->parent()->parent()->daughter()->is('half-aunt');
+    $defs []= RelDefBuilder::def()->parent(Times::fixed(2))->parent()->daughter()->is('great-half-aunt');
+    $defs []= RelDefBuilder::def()->parent(Times::min(3, -1))->parent()->daughter()->is('great ×%s half-aunt');
+        
+    ////////
+
+    $defs []= RelDefBuilder::def()->parent()->child()->son()->is('half-nephew');
+    $defs []= RelDefBuilder::def()->parent()->child()->child()->son()->is('great-half-nephew');
+    $defs []= RelDefBuilder::def()->parent()->child()->child(Times::min(2))->son()->is('great ×%s half-nephew');
+
+    $defs []= RelDefBuilder::def()->parent()->child()->daughter()->is('half-niece');
+    $defs []= RelDefBuilder::def()->parent()->child()->child()->daughter()->is('great-half-niece');
+    $defs []= RelDefBuilder::def()->parent()->child()->child(Times::min(2))->daughter()->is('great ×%s half-niece');
+      
     ////////
 
     $resolver = [
@@ -259,7 +279,28 @@ class LanguageEnglishExt extends AbstractModule implements ModuleLanguageExtInte
     $defs []= RelDefBuilder::def()->parent($ref)->sibling()->child($ref)->child()->is('%s cousin once removed descending');
     $defs []= RelDefBuilder::def()->parent($ref)->sibling()->child($ref)->child(Times::fixed(2))->is('%s cousin twice removed descending');
     $defs []= RelDefBuilder::def()->parent($ref)->sibling()->child($ref)->child(Times::min(3))->is('%1$s cousin %2$s times removed descending');
+        
+    ////////
+    //[2026/10] more comparable this way
+    $defs []= RelDefBuilder::def()->parent()->parent()->child()->child()->is('half-cousin');
+    $ref = Times::minWithResolver(2, $resolver, '%s×'); 
+    $defs []= RelDefBuilder::def()->parent($ref)->parent()->child()->child($ref)->is('%s half-cousin');
     
+    ////////
+    
+    $ref = Times::minWithResolver(1, $resolver, '%s×'); 
+    $defs []= RelDefBuilder::def()->parent()->parent($ref)->parent()->child()->child($ref)->is('%s half-cousin once removed ascending');
+    $defs []= RelDefBuilder::def()->parent(Times::fixed(2))->parent($ref)->parent()->child()->child($ref)->is('%s half-cousin twice removed ascending');
+    
+    //IMPL NOTE: multiple 'times' instances are assigned to the term in the order they are first encountered
+    $defs []= RelDefBuilder::def()->parent(Times::min(3))->parent($ref)->parent()->child()->child($ref)->is('%2$s half-cousin %1$s times removed ascending');
+    
+    ////////
+
+    $defs []= RelDefBuilder::def()->parent($ref)->parent()->child()->child($ref)->child()->is('%s half-cousin once removed descending');
+    $defs []= RelDefBuilder::def()->parent($ref)->parent()->child()->child($ref)->child(Times::fixed(2))->is('%s half-cousin twice removed descending');
+    $defs []= RelDefBuilder::def()->parent($ref)->parent()->child()->child($ref)->child(Times::min(3))->is('%1$s half-cousin %2$s times removed descending');
+
     ////////
     
     return new RelDefs(new Collection($defs));
