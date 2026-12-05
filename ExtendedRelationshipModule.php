@@ -307,7 +307,9 @@ class ExtendedRelationshipModule extends RelationshipsChartModule implements
 
                 $class = new ReflectionClass($rs);
                 $reflexivePronounMethod = $class->getMethod('reflexivePronoun');
-                $reflexivePronounMethod->setAccessible(true);
+                //deprecated, may cause exception, in any case:
+                //ReflectionMethod::invoke() works on a non-public method without this since PHP 8.1.
+                //$reflexivePronounMethod->setAccessible(true);
 
                 $indi = Registry::individualFactory()->make($xref1, $tree);
                 $text = $reflexivePronounMethod->invoke($rs, $indi);

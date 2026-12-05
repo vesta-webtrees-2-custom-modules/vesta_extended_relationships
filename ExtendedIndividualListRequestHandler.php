@@ -76,7 +76,6 @@ class ExtendedIndividualListRequestHandler extends IndividualListModule_2_1_16 {
 
         $reflection = new \ReflectionClass(get_class($tree));
         $preferences = $reflection->getProperty('preferences');
-        $preferences->setAccessible(true);
         $prefs = $preferences->getValue($tree);
         $prefs['SURNAME_LIST_STYLE'] = 'style2';
         $preferences->setValue($tree, $prefs);
