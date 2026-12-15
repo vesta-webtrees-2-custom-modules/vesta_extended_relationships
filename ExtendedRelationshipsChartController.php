@@ -77,6 +77,13 @@ class ExtendedRelationshipsChartController {
             }
         }
 
+        if ($find == 8 && count($caAndPaths) > 0) {
+            echo '<h3>', I18N::translate('Direct ancestor/descendant relationships (Number of paths: %s)', count($caAndPaths)), '</h3>';
+            if ($controller->isDirectAncestorPathsTruncated()) {
+                echo '<p>', I18N::translate('Only the %s shortest direct paths are shown.', ExtendedRelationshipController::MAX_DIRECT_ANCESTOR_PATHS), '</p>';
+            }
+        }
+
         if (I18N::direction() === 'ltr') {
             $diagonal1 = asset('css/images/dline.png');
             $diagonal2 = asset('css/images/dline2.png');

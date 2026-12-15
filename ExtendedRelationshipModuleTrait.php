@@ -103,6 +103,11 @@ trait ExtendedRelationshipModuleTrait {
                 'CHART_3',
                 '1'),
         new ControlPanelCheckbox(
+                /* I18N: Module Configuration */I18N::translate('Find all direct relationships (ancestor/descendant)'),
+                /* I18N: Module Configuration */I18N::translate('Finds all direct paths between an individual and a direct ancestor (ignoring collateral relationships via shared ancestors), ordered shortest first.'),
+                'CHART_8',
+                '1'),
+        new ControlPanelCheckbox(
                 /* I18N: Module Configuration */I18N::translate('Find the closest overall connections (preferably via common ancestors)'),
                 /* I18N: Module Configuration */I18N::translate('Prefers partial paths via common ancestors, even if there is no direct common ancestor.'),
                 'CHART_4',

@@ -223,6 +223,14 @@ class CorPlus {
  */
 class ExtendedRelationshipController {
 
+    public const MAX_DIRECT_ANCESTOR_PATHS = 100;
+
+    private bool $directAncestorPathsTruncated = false;
+
+    public function isDirectAncestorPathsTruncated(): bool {
+        return $this->directAncestorPathsTruncated;
+    }
+
     public function getCorFromPaths($paths) {
         $cor = 0.0;
         foreach ($paths as $path) {
@@ -461,6 +469,16 @@ class ExtendedRelationshipController {
             //return $this->x_calculateRelationships_123456($tree, $xref1, $xref2, 5, $recursion, $beforeJD);
         }
 
+        if ($mode === 8) {
+            //all direct ancestor/descendant paths
+            $caAndPaths = $this->x_calculateRelationships_directAncestors($tree, $xref1, $xref2);
+            $paths = array();
+            foreach ($caAndPaths as $caAndPath) {
+                $paths[] = $caAndPath->getPath();
+            }
+            return $paths;
+        }
+
         return "unexpected mode!";
     }
 
@@ -548,6 +566,11 @@ class ExtendedRelationshipController {
             }
             return $caAndPaths;
             //return $this->x_calculateCaAndPaths_123456($tree, $xref1, $xref2, 5, $recursion, $beforeJD);
+        }
+
+        if ($mode === 8) {
+            //all direct ancestor/descendant paths
+            return $this->x_calculateRelationships_directAncestors($tree, $xref1, $xref2);
         }
 
         //throw new Exception("unexpected mode!");
@@ -853,6 +876,270 @@ class ExtendedRelationshipController {
         }
 
         return $paths;
+    }
+
+    public function calculateRelationships_directAncestors(
+        Individual $individual1,
+        Individual $individual2,
+        int $maxPaths = self::MAX_DIRECT_ANCESTOR_PATHS): array {
+
+        return $this->x_calculateRelationships_directAncestors(
+            $individual1->tree(),
+            $individual1->xref(),
+            $individual2->xref(),
+            $maxPaths);
+    }
+
+    /**
+     * Find all direct ancestor/descendant paths between two individuals,
+     * ordered shortest first, capped at $maxPaths.
+     *
+     * @param Tree   $tree
+     * @param string $xref1
+     * @param string $xref2
+     * @param int    $maxPaths
+     *
+     * @return CommonAncestorAndPath[]
+     */
+    public function x_calculateRelationships_directAncestors(
+        Tree $tree,
+        string $xref1,
+        string $xref2,
+        int $maxPaths = self::MAX_DIRECT_ANCESTOR_PATHS): array {
+
+        $this->directAncestorPathsTruncated = false;
+
+        if ($xref1 === $xref2 || $maxPaths <= 0) {
+            return [];
+        }
+
+        $rows = DB::table('link')
+            ->where('l_file', '=', $tree->id())
+            ->whereIn('l_type', ['FAMC', 'HUSB', 'WIFE'])
+            ->select(['l_from', 'l_to'])
+            ->get();
+
+        $graph = [];
+        foreach ($rows as $row) {
+            $graph[(string) $row->l_from][(string) $row->l_to] = true;
+        }
+
+        $truncated = false;
+        $ca = $xref2;
+        $rawPaths = self::findDirectPaths($graph, $xref1, $xref2, $maxPaths, $truncated);
+
+        if (empty($rawPaths)) {
+            $ca = $xref1;
+            $rawPaths = self::findDirectPaths($graph, $xref2, $xref1, $maxPaths, $truncated);
+            $rawPaths = array_map('array_reverse', $rawPaths);
+        }
+
+        $this->directAncestorPathsTruncated = $truncated;
+
+        $caAndPaths = [];
+        foreach ($rawPaths as $path) {
+            $caAndPaths[] = new CommonAncestorAndPath($ca, $path);
+        }
+
+        usort($caAndPaths, [$this, 'compareCommonAncestorAndPath']);
+
+        return $caAndPaths;
+    }
+
+    /**
+     * Enumerate up to $maxPaths shortest simple directed paths from $descendant
+     * upward to $ancestor in $graph, using bidirectional pruning + IDA*.
+     *
+     * @param array<string, array<string, bool>> $graph
+     * @param string                             $descendant
+     * @param string                             $ancestor
+     * @param int                                $maxPaths
+     * @param bool                               $truncated
+     *
+     * @return string[][]
+     */
+    private static function findDirectPaths(
+        array $graph,
+        string $descendant,
+        string $ancestor,
+        int $maxPaths,
+        bool &$truncated): array {
+
+        // 1. Forward BFS from descendant upward, stopping expansion at $ancestor.
+        $visited = [$descendant => true];
+        $reverseEdges = [];
+        $queue = [$descendant];
+        $head = 0;
+        $reachedAncestor = false;
+
+        while ($head < count($queue)) {
+            $curr = $queue[$head++];
+            if ($curr === $ancestor) {
+                $reachedAncestor = true;
+                continue;
+            }
+            if (!isset($graph[$curr])) {
+                continue;
+            }
+            foreach ($graph[$curr] as $next => $_) {
+                $next = (string) $next;
+                $reverseEdges[$next][$curr] = true;
+                if ($next === $ancestor) {
+                    $reachedAncestor = true;
+                }
+                if (!isset($visited[$next])) {
+                    $visited[$next] = true;
+                    $queue[] = $next;
+                }
+            }
+        }
+
+        if (!$reachedAncestor) {
+            return [];
+        }
+
+        // 2. Backward BFS from $ancestor to prune to nodes on at least one path
+        //    and compute shortest remaining distance to $ancestor.
+        $distToAncestor = [$ancestor => 0];
+        $revQueue = [$ancestor];
+        $head = 0;
+
+        while ($head < count($revQueue)) {
+            $curr = $revQueue[$head++];
+            if (!isset($reverseEdges[$curr])) {
+                continue;
+            }
+            $nextDist = $distToAncestor[$curr] + 1;
+            foreach ($reverseEdges[$curr] as $child => $_) {
+                $child = (string) $child;
+                if (!isset($distToAncestor[$child])) {
+                    $distToAncestor[$child] = $nextDist;
+                    $revQueue[] = $child;
+                }
+            }
+        }
+
+        if (!isset($distToAncestor[$descendant])) {
+            return [];
+        }
+
+        // 3. Iterative-deepening DFS (IDA*) to enumerate shortest paths first.
+        $paths = [];
+        $limit = $distToAncestor[$descendant];
+        $maxDepth = count($distToAncestor) - 1;
+
+        while ($limit <= $maxDepth) {
+            $nextLimit = PHP_INT_MAX;
+            $currentPath = [$descendant];
+            $inPath = [$descendant => true];
+
+            self::collectDirectPathsDfs(
+                $graph,
+                $distToAncestor,
+                $descendant,
+                $ancestor,
+                0,
+                $limit,
+                $maxPaths,
+                $currentPath,
+                $inPath,
+                $paths,
+                $truncated,
+                $nextLimit);
+
+            if ($truncated || $nextLimit === PHP_INT_MAX) {
+                break;
+            }
+            $limit = $nextLimit;
+        }
+
+        return $paths;
+    }
+
+    /**
+     * @param array<string, array<string, bool>> $graph
+     * @param array<string, int>                 $distToAncestor
+     * @param string                             $curr
+     * @param string                             $ancestor
+     * @param int                                $depth
+     * @param int                                $limit
+     * @param int                                $maxPaths
+     * @param string[]                           $currentPath
+     * @param array<string, bool>                $inPath
+     * @param string[][]                         $paths
+     * @param bool                               $truncated
+     * @param int                                $nextLimit
+     */
+    private static function collectDirectPathsDfs(
+        array $graph,
+        array $distToAncestor,
+        string $curr,
+        string $ancestor,
+        int $depth,
+        int $limit,
+        int $maxPaths,
+        array &$currentPath,
+        array &$inPath,
+        array &$paths,
+        bool &$truncated,
+        int &$nextLimit): void {
+
+        if (!isset($graph[$curr])) {
+            return;
+        }
+
+        foreach ($graph[$curr] as $next => $_) {
+            $next = (string) $next;
+
+            if ($next === $ancestor) {
+                if ($depth + 1 === $limit) {
+                    if (count($paths) >= $maxPaths) {
+                        $truncated = true;
+                        return;
+                    }
+                    $currentPath[] = $ancestor;
+                    $paths[] = $currentPath;
+                    array_pop($currentPath);
+                }
+                continue;
+            }
+
+            if (isset($inPath[$next]) || !isset($distToAncestor[$next])) {
+                continue;
+            }
+
+            $minTotalLength = $depth + 1 + $distToAncestor[$next];
+            if ($minTotalLength > $limit) {
+                if ($minTotalLength < $nextLimit) {
+                    $nextLimit = $minTotalLength;
+                }
+                continue;
+            }
+
+            $currentPath[] = $next;
+            $inPath[$next] = true;
+
+            self::collectDirectPathsDfs(
+                $graph,
+                $distToAncestor,
+                $next,
+                $ancestor,
+                $depth + 1,
+                $limit,
+                $maxPaths,
+                $currentPath,
+                $inPath,
+                $paths,
+                $truncated,
+                $nextLimit);
+
+            unset($inPath[$next]);
+            array_pop($currentPath);
+
+            if ($truncated) {
+                return;
+            }
+        }
     }
 
     /**

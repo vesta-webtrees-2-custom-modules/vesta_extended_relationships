@@ -154,6 +154,7 @@ class ExtendedRelationshipModule extends RelationshipsChartModule implements
         $chart5 = boolval($this->getPreference('CHART_5', '1'));
         $chart6 = boolval($this->getPreference('CHART_6', '0'));
         $chart7 = boolval($this->getPreference('CHART_7', '0'));
+        $chart8 = boolval($this->getPreference('CHART_8', '1'));
 
         //fixed priority (we don't want to make this configurable as well)
         if ($chart7) {
@@ -166,6 +167,8 @@ class ExtendedRelationshipModule extends RelationshipsChartModule implements
             $defaultMode = 2;
         } else if ($chart3) {
             $defaultMode = 3;
+        } else if ($chart8) {
+            $defaultMode = 8;
         } else if ($chart5) {
             $defaultMode = 5;
         } else if ($chart6) {
@@ -875,16 +878,17 @@ class ExtendedRelationshipModule extends RelationshipsChartModule implements
         $chart5 = ($ancestors == 5) || (boolval($this->getPreference('CHART_5', '1')));
         $chart6 = ($ancestors == 6) || (boolval($this->getPreference('CHART_6', '0')));
         $chart7 = ($ancestors == 7) || (boolval($this->getPreference('CHART_7', '0')));
+        $chart8 = ($ancestors == 8) || (boolval($this->getPreference('CHART_8', '1')));
 
         $options1 = [];
         $options2 = [];
         if ($beforeJD && ($chart4 || $chart5 || $chart6 || $chart7)) {
             //use separate options
-            $this->addAncestorsOptions1($options1, $chart1, $chart2, $chart3);
+            $this->addAncestorsOptions1($options1, $chart1, $chart2, $chart3, $chart8);
             $this->addAncestorsOptions2($options2, $chart4, $chart5, $chart6, $chart7, $max_recursion);
         } else {
             //merge options
-            $this->addAncestorsOptions1($options1, $chart1, $chart2, $chart3);
+            $this->addAncestorsOptions1($options1, $chart1, $chart2, $chart3, $chart8);
             $this->addAncestorsOptions2($options1, $chart4, $chart5, $chart6, $chart7, $max_recursion);
         }
         //[RC] block added end
@@ -1090,7 +1094,7 @@ class ExtendedRelationshipModule extends RelationshipsChartModule implements
      *
      * @return string[]
      */
-    private function addAncestorsOptions1(&$options, $chart1, $chart2, $chart3) {
+    private function addAncestorsOptions1(&$options, $chart1, $chart2, $chart3, $chart8) {
         if ($chart1) {
             $options[1] = I18N::translate('Find a closest relationship via common ancestors');
         }
@@ -1101,6 +1105,10 @@ class ExtendedRelationshipModule extends RelationshipsChartModule implements
 
         if ($chart3) {
             $options[3] = I18N::translate('Find all relationships via lowest common ancestors');
+        }
+
+        if ($chart8) {
+            $options[8] = I18N::translate('Find all direct relationships (ancestor/descendant)');
         }
     }
 
