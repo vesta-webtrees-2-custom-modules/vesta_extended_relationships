@@ -8,15 +8,17 @@ msgstr ""
 "Project-Id-Version: vesta 1.0\n"
 "Report-Msgid-Bugs-To: ric@richard-cissee.de\n"
 "POT-Creation-Date: 2023-07-19 20:53+0200\n"
-"PO-Revision-Date: 2022-09-21 17:17+0000\n"
-"Last-Translator: tygyh <jonis9898@hotmail.com>\n"
-"Language-Team: Swedish <https://hosted.weblate.org/projects/vesta-webtrees-custom-modules/vesta-extended-relationships/sv/>\n"
+"PO-Revision-Date: 2026-12-21 06:34+0000\n"
+"Last-Translator: Daniel Nylander "
+"<yeagersthlm2@users.noreply.hosted.weblate.org>\n"
+"Language-Team: Swedish <https://hosted.weblate.org/projects/vesta-webtrees-"
+"custom-modules/vesta-extended-relationships/sv/>\n"
 "Language: sv\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Weblate 4.14.1\n"
+"X-Generator: Weblate 2027.1.0.dev0\n"
 
 #: ExtendedRelationshipModule.php:292
 msgid " (see below for details)."
@@ -60,6 +62,8 @@ msgstr "(detta är övergripande icke signifikant närmare än den närmaste rel
 #: ExtendedPedigreeChartModule.php:120
 msgid "A chart of an individual’s repeated ancestors, formatted as a tree."
 msgstr ""
+"Ett diagram över en persons återkommande förfäder, utformat som ett "
+"släktträd."
 
 #: ExtendedRelationshipModuleTrait.php:25
 msgid "A module providing various algorithms used to determine relationships. Includes a chart displaying relationships between two individuals, as a replacement for the original 'Relationships' module."
@@ -86,7 +90,7 @@ msgstr "Tillåt beständig växling (användare kan visa/dölja relationer)"
 #: ExtendedRelationshipModuleTrait.php:35
 #, php-format
 msgid "Also includes an extended '%1$s' block."
-msgstr ""
+msgstr "Innehåller också ett utökat block för '%1$s'."
 
 #: HelpTexts.php:35
 msgid "And hopefully it shows how much better the new algorithm works ..."
@@ -110,11 +114,11 @@ msgstr "Diagram-inställningar"
 #: resources/views/modules/lca-chart/chart.phtml:24
 #, php-format
 msgid "Closest Relationship: %s"
-msgstr ""
+msgstr "Närmaste släktskap: %s"
 
 #: resources/views/modules/pedigree-chart/chart-x.phtml:56
 msgid "CoI; Coefficient of Inbreeding"
-msgstr ""
+msgstr "CoI; inavelskoefficient"
 
 #: FunctionsPrintRels.php:141
 msgid "Common ancestor: "
@@ -122,13 +126,13 @@ msgstr "Gemensamma anor: "
 
 #: LCAChartModule.php:80 LCAChartModule.php:160
 msgid "Common ancestors"
-msgstr ""
+msgstr "Gemensamma förfäder"
 
 #. I18N: %s are individual’s names
 #: LCAChartModule.php:152
 #, php-format
 msgid "Common ancestors of %1$s and %2$s"
-msgstr ""
+msgstr "Gemensamma förfäder till %1$s och %2$s"
 
 #: FunctionsPrintRels.php:168
 msgid "Common ancestors: "
@@ -350,7 +354,7 @@ msgstr "Traditionell algoritm för Relationssökvägar"
 
 #: ExtendedRelationshipModule.php:1217
 msgid "More Charts"
-msgstr ""
+msgstr "Fler diagram"
 
 #. I18N: Module Configuration
 #: ExtendedRelationshipModuleTrait.php:313
@@ -386,12 +390,12 @@ msgstr "Patriarker är de manliga slutledande förfäderna ('Spitzenahnen')."
 #: ExtendedPedigreeChartModule.php:108
 #: resources/views/modules/pedigree-chart/page.phtml:54
 msgid "Pedigree collapse"
-msgstr ""
+msgstr "Anförlust"
 
 #: ExtendedPedigreeChartModule.php:140
 #, php-format
 msgid "Pedigree collapse tree of %s"
-msgstr ""
+msgstr "Släktträd med anförlust för %s"
 
 #. I18N: Module Configuration
 #: ExtendedRelationshipModuleTrait.php:106
@@ -470,16 +474,16 @@ msgstr "Samma information kan erhållas via grenlistan, där de dyker upp som gr
 
 #: resources/views/modules/lca-chart/chart.phtml:18
 msgid "There are no recorded common ancestors."
-msgstr ""
+msgstr "Det finns inga registrerade gemensamma förfäder."
 
 #: resources/views/modules/pedigree-chart/chart.phtml:19
 #, php-format
 msgid "There is no recorded pedigree collapse within %1$s generations."
-msgstr ""
+msgstr "Ingen anförlust finns registrerad inom %1$s generationer."
 
 #: resources/views/modules/pedigree-chart/chart.phtml:17
 msgid "There is no recorded pedigree collapse."
-msgstr ""
+msgstr "Ingen anförlust finns registrerad."
 
 #. I18N: Module Configuration
 #: ExtendedRelationshipModuleTrait.php:190
@@ -542,11 +546,11 @@ msgstr "föräldrar"
 
 #: resources/views/modules/pedigree-chart/page.phtml:59
 msgid "show full pedigree"
-msgstr ""
+msgstr "visa hela anträdet"
 
 #: resources/views/modules/pedigree-chart/page.phtml:58
 msgid "show repeated ancestors once"
-msgstr ""
+msgstr "visa återkommande förfäder en gång"
 
 #. I18N: Module Configuration
 #: ExtendedRelationshipModuleTrait.php:131
